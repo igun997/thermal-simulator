@@ -16,6 +16,19 @@
 <main>
   <aside>
     <section><h2>Printer virtual</h2><div id="connections"></div></section>
+    <section id="bt" hidden>
+      <h2>Bluetooth</h2>
+      <p id="bt-info"></p>
+      <p id="bt-class" hidden>PC masih terdeteksi sebagai komputer, bukan printer. Beberapa aplikasi Android menyaring daftar perangkat. Jalankan <code>sudo btmgmt class 6 128</code> di terminal.</p>
+      <label class="switch"><input type="checkbox" role="switch" id="bt-disc"><span>Bisa ditemukan</span></label>
+      <label class="switch"><input type="checkbox" role="switch" id="bt-pair"><span>Terima pairing baru</span></label>
+      <label class="switch"><input type="checkbox" role="switch" id="bt-auto"><span>Setujui pairing otomatis</span></label>
+      <p class="hint" id="bt-auto-hint" hidden>Siapa pun di dekat PC bisa pairing selama ini aktif. Matikan setelah selesai.</p>
+      <form id="bt-name"><label for="bt-alias">Nama di perangkat lain</label><span><input id="bt-alias" maxlength="64" autocomplete="off" spellcheck="false"><button>Simpan</button></span></form>
+      <div class="bar"><h3>Perangkat</h3><button id="bt-scan">Cari perangkat</button></div>
+      <ul id="bt-devices"></ul>
+      <p id="bt-error" role="alert"></p>
+    </section>
     <h2>Riwayat cetak <span id="count"></span></h2>
     <nav id="jobs" aria-label="Riwayat cetak"></nav>
   </aside>

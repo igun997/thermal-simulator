@@ -25,15 +25,42 @@ svg {width: 30px; fill: none; stroke: var(--green); stroke-width: 1.75; stroke-l
 #test {background: var(--green); color: var(--surface); padding-inline: 1.3rem}
 #test:focus-visible {outline-color: var(--surface)}
 button:disabled {opacity: .6; cursor: wait}
-main {display: grid; grid-template-columns: minmax(16rem,20%) minmax(0,1fr) minmax(24rem,32%); block-size: calc(100dvh - 72px)}
+main {display: grid; grid-template-columns: minmax(19rem,24%) minmax(0,1fr) minmax(22rem,28%); block-size: calc(100dvh - 72px)}
 aside,article,#inspect {display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0}
-aside {border-right: 1px solid var(--line)}
+aside {border-right: 1px solid var(--line); overflow: auto}
 aside section {padding: 1.4rem; border-bottom: 1px solid var(--line)}
 h2 {font-size: 1rem; font-weight: 650}
 aside>h2 {padding: 1.35rem 1.4rem .5rem}
 h2 span,.bar span,small {color: var(--muted); font-size: .87rem; font-weight: 450; font-variant-numeric: tabular-nums}
 #connections {white-space: pre-wrap; overflow-wrap: anywhere; font: .87rem/1.9 monospace; margin-top: .65rem; color: var(--muted)}
-#jobs {padding: .5rem .7rem; overflow: auto}
+#jobs {padding: .5rem .7rem}
+#bt {display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem}
+#bt[hidden],#bt [hidden] {display: none}
+#bt p {margin: 0; font-size: .87rem; color: var(--muted); overflow-wrap: anywhere}
+#bt code {font-size: .82rem}
+#bt .hint {color: oklch(47% .13 60)}
+#bt h3 {margin: 0; font-size: .93rem; font-weight: 650}
+#bt .bar {padding: .6rem 0 0}
+#bt button {padding: .45rem .8rem; font-size: .9rem; border: 1px solid var(--line)}
+.switch {display: flex; align-items: center; gap: .7rem; min-block-size: 44px; cursor: pointer}
+.switch input {appearance: none; flex: none; inline-size: 2.5rem; block-size: 1.45rem; border-radius: 1rem; background: oklch(80% .012 176); position: relative; cursor: pointer}
+.switch input::after {content: ''; position: absolute; inset: .17rem auto .17rem .17rem; aspect-ratio: 1; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px #14292240}
+.switch input:checked {background: var(--green)}
+.switch input:checked::after {inset-inline-start: 1.2rem}
+.switch input:focus-visible {outline-offset: 2px}
+.switch input:disabled {opacity: .55}
+#bt-name {display: grid; grid-template-columns: minmax(0,1fr); gap: .25rem; margin-top: .3rem; font-size: .87rem; color: var(--muted)}
+#bt-name span {display: flex; gap: .4rem}
+#bt-alias {flex: 1 1 0; min-inline-size: 0; font: inherit; font-size: 1rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); min-block-size: 44px}
+#bt-devices {list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem}
+#bt-devices li {display: grid; gap: .3rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px}
+#bt-devices b {font-weight: 650; overflow-wrap: anywhere}
+#bt-devices small {display: flex; flex-wrap: wrap; gap: .25rem .6rem}
+#bt-devices .on {color: var(--green); font-weight: 600}
+#bt-devices .row {display: flex; flex-wrap: wrap; gap: .35rem}
+#bt-devices .row button {min-block-size: 36px; padding: .25rem .65rem}
+#bt-devices .danger {color: oklch(47% .17 28)}
+#bt-error {color: oklch(47% .17 28)}
 #jobs p {padding: 0 .7rem; margin-top: 0; color: var(--muted); font-size: .93rem}
 #jobs button {width: 100%; padding: .8rem; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: .2rem}
 #jobs time {justify-self: end; font-variant-numeric: tabular-nums}
@@ -56,7 +83,7 @@ pre {overflow: auto; padding: 1.35rem; flex: 1; font: .86rem/1.8 ui-monospace, m
   #test:hover {background: oklch(35% .08 173)}
 }
 @media (max-width: 68rem) {
-  main {grid-template-columns: 16rem minmax(0,1fr); block-size: auto}
+  main {grid-template-columns: 19rem minmax(0,1fr); block-size: auto}
   aside {grid-row: span 2; max-block-size: calc(100dvh - 72px); position: sticky; top: 0}
   .bench {max-block-size: 68dvh}
   #inspect {border-block-start: 1px solid var(--line); border-left: none}
@@ -70,7 +97,7 @@ pre {overflow: auto; padding: 1.35rem; flex: 1; font: .86rem/1.8 ui-monospace, m
   aside {position: static; border: none; border-bottom: 1px solid var(--line)}
   aside section {padding: 1rem}
   aside>h2 {padding: .8rem 1rem 0}
-  #jobs {max-block-size: 11rem}
+  #jobs {max-block-size: 11rem; overflow: auto}
   #jobs p {margin: 0}
   .bench {padding-block: 1.5rem}
 }

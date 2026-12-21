@@ -10,6 +10,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"thermal-simulator/internal/bluetooth"
 	"time"
 )
 
@@ -104,7 +106,7 @@ func TestSpoolRoundTrip(t *testing.T) {
 	if len(items) != 1 || items[0].Source != "USB" {
 		t.Fatalf("history: %v", items)
 	}
-	ui := dashboard(h, 58, nil, "")
+	ui := dashboard(h, 58, nil, "", nil)
 	w := httptest.NewRecorder()
 	ui.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/jobs/"+items[0].ID+"/raw", nil))
 	if !bytes.Equal(raw, w.Body.Bytes()) {
@@ -112,5 +114,26 @@ func TestSpoolRoundTrip(t *testing.T) {
 	}
 	if err := send(context.Background(), "usb", dir+"/missing", 1, raw); err == nil || !os.IsNotExist(err) {
 		t.Fatalf("should not create device: %v", err)
+	}
+}
+
+func TestBluetoothControlsNeedHeader(t *testing.T) {
+	h, err := openHistory(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui := dashboard(h, 58, nil, "", &bluetooth.Controller{})
+	for _, path := range []string{"/bt/adapter", "/bt/device"} {
+		for _, header := range []string{"", "sample"} {
+			req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{"discoverable":true}`))
+			if header != "" {
+				req.Header.Set("X-Thermal", header)
+			}
+			w := httptest.NewRecorder()
+			ui.ServeHTTP(w, req)
+			if w.Code != http.StatusForbidden {
+				t.Errorf("%s with header %q: status %d, want 403", path, header, w.Code)
+			}
+		}
 	}
 }

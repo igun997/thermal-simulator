@@ -30,12 +30,13 @@ function select(job) {
   document.querySelector('.bench').scrollTo(0,0);
   inspect();
 }
-function show({jobs, endpoints, paper, testTCP}) {
+function show({jobs, endpoints, paper, testTCP, bluetooth}) {
   jobs ??= [];
   el('width').textContent = `${paper} mm`;
   el('paper').classList.toggle('wide',paper === 80);
   el('connections').textContent = endpoints.join('\n');
   el('test').textContent = testTCP ? 'Uji cetak TCP' : 'Uji pratinjau';
+  if (bluetooth && el('bt').hidden) { el('bt').hidden = false; btRefresh(); }
   el('count').textContent = `(${jobs.length})`;
   const follow = selected === undefined || selected === 'sample' || selected === latest;
   latest = jobs[0]?.ID;
@@ -83,6 +84,103 @@ async function refresh() {
   }
   setTimeout(refresh, 1000);
 }
+let btTimer, btSeen = '', btBusy = 0;
+const btError = message => { el('bt-error').textContent = message; };
+async function btPost(path, body) {
+  btBusy++;
+  try {
+    const r = await fetch(path, {method: 'POST', headers: {'X-Thermal': 'control', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!r.ok) throw Error((await r.text()).trim() || 'Gagal');
+    btError('');
+  } catch (e) { btError(e.message); }
+  finally { btBusy--; }
+  btRefresh();
+}
+function btDevice(d) {
+  const li = document.createElement('li');
+  const name = document.createElement('b');
+  name.textContent = d.name;
+  const info = document.createElement('small');
+  for (const [on, text] of [[d.paired && d.bonded, 'Terpairing'], [d.paired && !d.bonded, 'Pairing belum lengkap'], [d.trusted, 'Dipercaya'], [d.connected, 'Terhubung']]) {
+    if (!on) continue;
+    const s = document.createElement('span');
+    s.className = 'on';
+    s.textContent = text;
+    info.append(s);
+  }
+  const addr = document.createElement('span');
+  addr.textContent = d.address;
+  info.append(addr);
+  if (d.status) {
+    const s = document.createElement('span');
+    s.textContent = d.status === 'pairing' ? 'Memasangkan…' : d.status;
+    info.append(s);
+  }
+  const row = document.createElement('div');
+  row.className = 'row';
+  const actions = [];
+  if (!d.paired) actions.push(['pair', 'Pairing']);
+  else actions.push(d.trusted ? ['untrust', 'Cabut percaya'] : ['trust', 'Percayai']);
+  if (d.connected) actions.push(['disconnect', 'Putuskan']);
+  if (d.paired || d.trusted) actions.push(['remove', 'Lupakan']);
+  for (const [action, label] of actions) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.disabled = d.status === 'pairing';
+    if (action === 'remove') b.className = 'danger';
+    b.onclick = () => btPost('/bt/device', {address: d.address, action});
+    row.append(b);
+  }
+  li.append(name, info, row);
+  return li;
+}
+function btShow(st) {
+  const a = st.adapter;
+  el('bt-info').textContent = `${a.alias} · ${a.address}${a.powered ? '' : ' · mati'}`;
+  el('bt-class').hidden = a.printerClass;
+  el('bt-disc').checked = a.discoverable;
+  el('bt-pair').checked = a.pairable;
+  el('bt-auto').checked = st.autoAccept;
+  el('bt-auto-hint').hidden = !st.autoAccept;
+  if (document.activeElement !== el('bt-alias')) el('bt-alias').value = a.alias;
+  el('bt-scan').textContent = a.discovering ? 'Mencari…' : 'Cari perangkat';
+  el('bt-scan').disabled = a.discovering;
+  const key = JSON.stringify(st.devices);
+  if (key === btSeen) return;
+  btSeen = key;
+  const list = el('bt-devices');
+  const focused = document.activeElement?.closest('#bt-devices li');
+  const index = focused ? [...list.children].indexOf(focused) : -1;
+  const items = st.devices.map(btDevice);
+  if (!items.length) {
+    const li = document.createElement('li');
+    li.textContent = 'Belum ada perangkat. Pairing dari Android, atau tekan Cari perangkat.';
+    li.className = 'empty';
+    items.push(li);
+  }
+  list.replaceChildren(...items);
+  if (index >= 0) list.children[Math.min(index, list.children.length - 1)]?.querySelector('button:not(:disabled)')?.focus();
+}
+async function btRefresh() {
+  clearTimeout(btTimer);
+  if (!btBusy) {
+    try {
+      const r = await fetch('/bt');
+      if (!r.ok) throw Error((await r.text()).trim());
+      btShow(await r.json());
+      if (el('bt-error').textContent.startsWith('Bluetooth:')) btError('');
+    } catch (e) { btError(`Bluetooth: ${e.message}`); }
+  }
+  btTimer = setTimeout(btRefresh, 2000);
+}
+for (const [id, field] of [['bt-disc', 'discoverable'], ['bt-pair', 'pairable'], ['bt-auto', 'autoAccept']]) {
+  el(id).onchange = () => btPost('/bt/adapter', {[field]: el(id).checked});
+}
+el('bt-scan').onclick = () => btPost('/bt/adapter', {scan: true});
+el('bt-name').onsubmit = e => {
+  e.preventDefault();
+  btPost('/bt/adapter', {alias: el('bt-alias').value});
+};
 for (const b of el('modes').children) b.onclick = () => {
   for (const other of el('modes').children) other.setAttribute('aria-pressed',other === b);
   mode = b.dataset.mode;

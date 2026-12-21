@@ -138,7 +138,13 @@ func serve(args []string) error {
 			}
 		})
 	}
+	var control *bluetooth.Controller
 	if *bt != 0 {
+		control, err = bluetooth.NewController()
+		if err != nil {
+			return fmt.Errorf("BlueZ: %w", err)
+		}
+		listeners = append(listeners, control)
 		l, err := bluetooth.Listen(*bt, func(peer string, c io.ReadWriteCloser) {
 			log.Printf("Bluetooth connected: %s", peer)
 			readPrinter(ctx, c, streamFor("Bluetooth"))
@@ -183,7 +189,7 @@ func serve(args []string) error {
 		if !l.Addr().(*net.TCPAddr).IP.IsLoopback() {
 			return errors.New("dashboard must listen on loopback; use -tcp for LAN printing")
 		}
-		server := &http.Server{Handler: dashboard(h, *paper, endpoints, target), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 45 * time.Second, WriteTimeout: 20 * time.Second}
+		server := &http.Server{Handler: dashboard(h, *paper, endpoints, target, control), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 45 * time.Second, WriteTimeout: 20 * time.Second}
 		listeners = append(listeners, server)
 		spawn(func() error { return server.Serve(l) })
 		log.Printf("Preview: http://%s", l.Addr())

@@ -147,11 +147,24 @@ Unknown commands are logged and skipped, not fatal.
 ## Dashboard
 
 Runs on loopback only (`-web`, default `127.0.0.1:8080`; requests with a non-loopback Host
-are refused, and only same-origin requests with a custom header can trigger a test print).
+are refused, and only same-origin requests with a custom header can trigger a test print or
+change Bluetooth settings).
 
 - Live list of received jobs with source (TCP / Bluetooth / USB), time and size.
 - Receipt preview, with PNG and RAW download.
 - Inspector tabs: **Perintah** (decoded command trace), **Teks** (extracted text), **Hex**.
+- **Bluetooth panel** (shown when `-bt` is on), talking to BlueZ over D-Bus:
+  - switches for *discoverable*, *accepting new pairings*, and *auto-approve pairing*;
+  - rename the PC as other devices see it;
+  - device list with Paired / Trusted / Connected state, and Trust, Disconnect, Forget buttons;
+  - **Scan** (20 s) and **Pair** to start pairing from the PC side;
+  - a hint when the adapter's class is "computer" instead of "printer" (setting the class
+    needs root: `sudo btmgmt class 6 128`).
+
+  *Auto-approve pairing* registers a BlueZ agent that confirms pairing requests and authorizes
+  **only** the Serial Port service (never file transfer, phonebook or audio). Anyone nearby
+  can pair while it is on, so turn it off when done. It is off by default and removed when
+  the simulator exits.
 
 ## Supported commands
 
