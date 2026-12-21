@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal Sim</title>
+<link rel="stylesheet" href="/web/style.css">
+<script src="/web/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM9 17.5h6M17 11.5h1"/></svg>Thermal Sim</h1>
+  <span id="status" role="status">Menghubungkan…</span>
+  <button id="test" disabled>Cetak contoh</button>
+</header>
+<main>
+  <aside>
+    <section><h2>Printer virtual</h2><div id="connections"></div></section>
+    <h2>Riwayat cetak <span id="count"></span></h2>
+    <nav id="jobs" aria-label="Riwayat cetak"></nav>
+  </aside>
+  <article>
+    <div class="bar"><h2 id="title">Pratinjau</h2><span id="width"></span></div>
+    <div class="bench"><div id="paper"><img id="receipt" alt="Pratinjau struk, isi tersedia di bagian Teks"></div></div>
+    <footer><a id="png" download>Unduh PNG</a><a id="raw" download>Unduh RAW</a></footer>
+  </article>
+  <section id="inspect">
+    <div class="bar"><h2>Inspektur</h2><span id="size"></span></div>
+    <div id="modes" role="group" aria-label="Tampilan data">
+      <button data-mode="trace" aria-pressed="true">Perintah</button><button data-mode="text" aria-pressed="false">Teks</button><button data-mode="hex" aria-pressed="false">Hex</button>
+    </div>
+    <pre id="data" tabindex="0" aria-label="Data struk"></pre>
+  </section>
+</main>
+</body>
+</html>

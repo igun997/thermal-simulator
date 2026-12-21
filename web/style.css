@@ -1,0 +1,76 @@
+:root {
+  --ink: oklch(27% .025 182);
+  --muted: oklch(44% .022 182);
+  --line: oklch(89% .011 180);
+  --green: oklch(42% .092 173);
+  --tint: oklch(94% .032 171);
+  --surface: oklch(99.5% .002 178);
+  font: 15px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+* {box-sizing: border-box}
+body,h1,h2,pre {margin: 0}
+button,a {font: inherit; color: inherit; font-weight: 550; cursor: pointer; border: none; background: none; border-radius: 6px; padding: .65rem 1rem; min-block-size: 44px}
+a {text-decoration-color: var(--green); text-underline-offset: .24em}
+:focus-visible {outline: 3px solid var(--green); outline-offset: -3px}
+header,.bar,footer,h1,#modes,#status {display: flex; align-items: center; gap: .75rem; flex-wrap: wrap}
+header {min-block-size: 72px; padding: .8rem 1.45rem; border-bottom: 1px solid var(--line)}
+h1 {font-size: 1.25rem; letter-spacing: -.035em; margin-inline-end: auto}
+svg {width: 30px; fill: none; stroke: var(--green); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round}
+#status {font-size: .9rem; gap: .5rem; margin-inline-end: .7rem; color: var(--muted)}
+#status::before {content: ''; width: .6rem; aspect-ratio: 1; border-radius: 50%; background: currentColor}
+#status.online {color: var(--green)}
+#status.error {color: oklch(47% .17 28)}
+#test {background: var(--green); color: var(--surface); padding-inline: 1.3rem}
+#test:focus-visible {outline-color: var(--surface)}
+button:disabled {opacity: .6; cursor: wait}
+main {display: grid; grid-template-columns: minmax(16rem,20%) minmax(0,1fr) minmax(24rem,32%); block-size: calc(100dvh - 72px)}
+aside,article,#inspect {display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0}
+aside {border-right: 1px solid var(--line)}
+aside section {padding: 1.4rem; border-bottom: 1px solid var(--line)}
+h2 {font-size: 1rem; font-weight: 650}
+aside>h2 {padding: 1.35rem 1.4rem .5rem}
+h2 span,.bar span,small {color: var(--muted); font-size: .87rem; font-weight: 450; font-variant-numeric: tabular-nums}
+#connections {white-space: pre-wrap; overflow-wrap: anywhere; font: .87rem/1.9 monospace; margin-top: .65rem; color: var(--muted)}
+#jobs {padding: .5rem .7rem; overflow: auto}
+#jobs p {padding: 0 .7rem; margin-top: 0; color: var(--muted); font-size: .93rem}
+#jobs button {width: 100%; padding: .8rem; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: .2rem}
+#jobs time {justify-self: end; font-variant-numeric: tabular-nums}
+#jobs small {grid-column: 1/-1}
+#jobs [aria-current=true] {background: var(--tint); color: var(--green)}
+.bar {justify-content: space-between; padding: 1.1rem 1.4rem}
+.bench {flex: 1; overflow: auto; padding: 2.6rem 1.4rem; background-color: oklch(94% .009 176); background-image: radial-gradient(oklch(84% .012 176) .8px, transparent .9px); background-size: 14px 14px; border-block: 1px solid var(--line)}
+#paper {margin-inline: auto; max-inline-size: 384px}
+#paper.wide {max-inline-size: 576px}
+#paper::before {content: ''; display: block; height: .65rem; background: var(--ink); margin: 0 -.8rem -.33rem; border-radius: 5px}
+img {display: block; width: 100%; box-shadow: 0 2px 3px #1429221a,0 12px 28px #14292212; padding-inline: 3%; background: white}
+footer {justify-content: center; padding: .4rem; color: var(--green)}
+#inspect {border-left: 1px solid var(--line)}
+#modes {padding-inline: .65rem; gap: 0; border-block: 1px solid var(--line)}
+#modes button {font-size: .92rem; color: var(--muted); border-radius: 0}
+#modes [aria-pressed=true] {color: var(--green); box-shadow: inset 0 -2px var(--green)}
+pre {overflow: auto; padding: 1.35rem; flex: 1; font: .86rem/1.8 ui-monospace, monospace; tab-size: 4}
+@media (hover:hover) and (pointer:fine) {
+  button:hover,a:hover {background: oklch(96% .015 175)}
+  #test:hover {background: oklch(35% .08 173)}
+}
+@media (max-width: 68rem) {
+  main {grid-template-columns: 16rem minmax(0,1fr); block-size: auto}
+  aside {grid-row: span 2; max-block-size: calc(100dvh - 72px); position: sticky; top: 0}
+  .bench {max-block-size: 68dvh}
+  #inspect {border-block-start: 1px solid var(--line); border-left: none}
+  pre {max-block-size: 52dvh}
+}
+@media (max-width: 45rem) {
+  main {display: block}
+  header {padding: .85rem 1rem}
+  #status {font-size: .85rem; margin: 0}
+  #test {padding-inline: .75rem}
+  aside {position: static; border: none; border-bottom: 1px solid var(--line)}
+  aside section {padding: 1rem}
+  aside>h2 {padding: .8rem 1rem 0}
+  #jobs {max-block-size: 11rem}
+  #jobs p {margin: 0}
+  .bench {padding-block: 1.5rem}
+}
