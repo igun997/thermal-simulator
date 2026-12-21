@@ -33,12 +33,18 @@ func newProfile(accept func(peer string, conn io.ReadWriteCloser)) *profile {
 // NewConnection is called by BlueZ for each connected device. Ownership of fd
 // passes to the profile: it is closed when the accepted connection is closed,
 // when BlueZ requests disconnection of the device, or on Release.
-func (p *profile) NewConnection(device dbus.ObjectPath, fd dbus.UnixFD, _ map[string]dbus.Variant) error {
-	return p.adopt(device, int(fd))
+//
+// The methods return *dbus.Error, not error: godbus silently skips exported
+// methods without that return type, and bluetoothd then sees UnknownMethod.
+func (p *profile) NewConnection(device dbus.ObjectPath, fd dbus.UnixFD, _ map[string]dbus.Variant) *dbus.Error {
+	if err := p.adopt(device, int(fd)); err != nil {
+		return dbus.MakeFailedError(err)
+	}
+	return nil
 }
 
 // RequestDisconnection is called by BlueZ to drop every link from device.
-func (p *profile) RequestDisconnection(device dbus.ObjectPath) error {
+func (p *profile) RequestDisconnection(device dbus.ObjectPath) *dbus.Error {
 	p.mu.Lock()
 	victims := make([]*peerConn, 0, len(p.conns[device]))
 	for c := range p.conns[device] {
@@ -52,7 +58,7 @@ func (p *profile) RequestDisconnection(device dbus.ObjectPath) error {
 }
 
 // Release is called by BlueZ when the profile is unregistered.
-func (p *profile) Release() error {
+func (p *profile) Release() *dbus.Error {
 	p.shutdown()
 	return nil
 }

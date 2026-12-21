@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -363,8 +364,8 @@ func TestReleaseClosesConnectionsAndRefusesNew(t *testing.T) {
 
 	fd2, peer2 := peerPair(t)
 	err := p.NewConnection(testDevice, dbus.UnixFD(fd2), nil)
-	if !errors.Is(err, errProfileReleased) {
-		t.Fatalf("NewConnection after Release = %v; want errProfileReleased", err)
+	if err == nil || !strings.Contains(err.Error(), errProfileReleased.Error()) {
+		t.Fatalf("NewConnection after Release = %v; want %v", err, errProfileReleased)
 	}
 	expectEOF(t, peer2)
 }

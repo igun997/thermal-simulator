@@ -401,6 +401,7 @@ func (agent) RequestAuthorization(device dbus.ObjectPath) *dbus.Error {
 }
 func (agent) AuthorizeService(device dbus.ObjectPath, uuid string) *dbus.Error {
 	if strings.EqualFold(uuid, sppUUID) {
+		log.Printf("Bluetooth %s: authorized serial port", device)
 		return nil
 	}
 	log.Printf("Bluetooth %s: refused service %s", device, uuid)
